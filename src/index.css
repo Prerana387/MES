@@ -1,1 +1,29 @@
-/* This file is intentionally minimal as we use global.css for styling */
+:root {
+  --primary-color: #2563eb;
+  --bg-color: #f3f4f6;
+  --card-bg: #ffffff;
+  --sidebar-bg: #1f2937;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+}
