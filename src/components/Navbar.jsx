@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './Navbar.css';
 
-const Navbar = ({ onRefresh }) => {
+const Navbar = ({ onRefresh, isConnected, connectionError }) => {
   const [activeTab, setActiveTab] = useState('dashboard');
 
   return (
@@ -43,6 +43,15 @@ const Navbar = ({ onRefresh }) => {
       </div>
 
       <div className="navbar-actions">
+        {/* Live connection indicator */}
+        <div
+          className={`nav-connection-indicator ${isConnected ? 'live' : 'offline'}`}
+          title={connectionError || (isConnected ? 'Real-time connected' : 'Disconnected')}
+        >
+          <span className="nav-conn-dot" />
+          {isConnected ? 'LIVE' : 'OFFLINE'}
+        </div>
+
         <button className="icon-btn notification-btn" title="Notifications">
           🔔
           <span className="notification-badge">3</span>

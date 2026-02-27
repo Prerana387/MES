@@ -1,7 +1,7 @@
 import React from 'react';
 import './MachineCard.css';
 
-const MachineCard = ({ machineData }) => {
+const MachineCard = ({ machineData, isUpdated }) => {
     // Convert base64 image to displayable format
     const getImageSrc = (base64String) => {
         if (!base64String) return 'https://placehold.co/600x400/png?text=No+Image';
@@ -54,7 +54,7 @@ const MachineCard = ({ machineData }) => {
     } = machineData;
 
     return (
-        <div className="machine-card">
+        <div className={`machine-card${isUpdated ? ' card-updated' : ''}`}>
             <div className="machine-image-container">
                 <img
                     src={getImageSrc(machine_image)}

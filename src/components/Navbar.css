@@ -87,6 +87,64 @@
     gap: 1.5rem;
 }
 
+/* ── Navbar connection indicator ─────────────── */
+.nav-connection-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+}
+
+.nav-connection-indicator.live {
+    background: rgba(72, 187, 120, 0.2);
+    color: #c6f6d5;
+    border: 1px solid rgba(72, 187, 120, 0.4);
+}
+
+.nav-connection-indicator.offline {
+    background: rgba(245, 101, 101, 0.2);
+    color: #fed7d7;
+    border: 1px solid rgba(245, 101, 101, 0.4);
+}
+
+.nav-conn-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.nav-connection-indicator.live .nav-conn-dot {
+    background: #68d391;
+    box-shadow: 0 0 6px rgba(104, 211, 145, 0.8);
+    animation: pulse-nav-dot 2s infinite;
+}
+
+.nav-connection-indicator.offline .nav-conn-dot {
+    background: #fc8181;
+    box-shadow: 0 0 6px rgba(252, 129, 129, 0.6);
+}
+
+@keyframes pulse-nav-dot {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.5;
+        transform: scale(1.4);
+    }
+}
+
 .icon-btn {
     position: relative;
     background: rgba(255, 255, 255, 0.15);
