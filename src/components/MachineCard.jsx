@@ -1,84 +1,126 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import './MachineCard.css';
 
-const MachineCard = ({ machineName, machineImage, initialCounter = 0 }) => {
-    const [counter, setCounter] = useState(initialCounter);
-    const [timer, setTimer] = useState(0);
-    const [isRunning, setIsRunning] = useState(false);
+const MachineCard = ({ machineData }) => {
+    // Convert base64 image to displayable format
+    const getImageSrc = (base64String) => {
+        if (!base64String) return 'https://placehold.co/600x400/png?text=No+Image';
 
-    useEffect(() => {
-        let interval = null;
-        if (isRunning) {
-            interval = setInterval(() => {
-                setTimer((prev) => prev + 1);
-            }, 1000);
-        } else {
-            clearInterval(interval);
+        // Check if it's already a data URL
+        if (base64String.startsWith('data:image')) {
+            return base64String;
         }
-        return () => clearInterval(interval);
-    }, [isRunning]);
 
-    const handleStart = () => {
-        setIsRunning(true);
+        // Convert base64 to data URL (assuming WEBP format based on the data)
+        return `data:image/webp;base64,${base64String}`;
     };
 
-    const handleStop = () => {
-        setIsRunning(false);
+    // Format date and time
+    const formatDateTime = (dateString) => {
+        if (!dateString) return 'N/A';
+        const date = new Date(dateString);
+        return date.toLocaleString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
     };
 
-    const handleReset = () => {
-        setIsRunning(false);
-        setTimer(0);
+    // Calculate elapsed time
+    const getElapsedTime = (startTime, endTime) => {
+        if (!startTime) return 'N/A';
+
+        const start = new Date(startTime);
+        const end = endTime ? new Date(endTime) : new Date();
+        const diff = Math.floor((end - start) / 1000);
+
+        const hours = Math.floor(diff / 3600);
+        const minutes = Math.floor((diff % 3600) / 60);
+        const seconds = diff % 60;
+
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
     };
 
-    const formatTime = (totalSeconds) => {
-        const hours = Math.floor(totalSeconds / 3600);
-        const minutes = Math.floor((totalSeconds % 3600) / 60);
-        const seconds = totalSeconds % 60;
-
-        const pad = (num) => num.toString().padStart(2, '0');
-        return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
-    };
+    const {
+        machine_id,
+        machine_name,
+        machine_image,
+        ingest_path,
+        status,
+        current_run
+    } = machineData;
 
     return (
         <div className="machine-card">
-            <div className="card-header">
-                <h3>{machineName}</h3>
-                <span className={`status-badge ${isRunning ? 'active' : 'inactive'}`}>
-                    {isRunning ? 'Running' : 'Stopped'}
-                </span>
-            </div>
-
-            <div className="image-wrapper">
-                <img src={machineImage} alt={machineName} className="machine-img" />
-            </div>
-
-            <div className="card-body">
-                <div className="metrics-grid">
-                    <div className="metric-item">
-                        <span className="metric-label">Production Count</span>
-                        <span className="metric-value">{counter}</span>
-                    </div>
-
-                    <div className="metric-item timer-display">
-                        <span className="metric-label">Active Time</span>
-                        <span className="metric-value font-mono">{formatTime(timer)}</span>
-                    </div>
+            <div className="machine-image-container">
+                <img
+                    src={getImageSrc(machine_image)}
+                    alt={machine_name}
+                    className="machine-image"
+                    onError={(e) => {
+                        e.target.src = 'https://placehold.co/600x400/png?text=Image+Error';
+                    }}
+                />
+                <div className={`status-badge ${status.toLowerCase()}`}>
+                    {status}
                 </div>
+            </div>
 
-                <div className="controls">
-                    {!isRunning ? (
-                        <button className="btn btn-primary" onClick={handleStart}>
-                            Start Timer
-                        </button>
+            <div className="machine-info">
+                <h3 className="machine-name">{machine_name}</h3>
+                <p className="machine-id">ID: {machine_id}</p>
+                <p className="ingest-path">Path: {ingest_path}</p>
+
+                <div className="machine-stats">
+                    {current_run ? (
+                        <>
+                            <div className="stat-item">
+                                <span className="stat-label">Production Count</span>
+                                <span className="stat-value counter">
+                                    {current_run.total_count?.toLocaleString() || '0'}
+                                </span>
+                            </div>
+
+                            <div className="stat-row">
+                                <div className="stat-item">
+                                    <span className="stat-label">Start Time</span>
+                                    <span className="stat-value">
+                                        {formatDateTime(current_run.start_time)}
+                                    </span>
+                                </div>
+
+                                {current_run.end_time && (
+                                    <div className="stat-item">
+                                        <span className="stat-label">End Time</span>
+                                        <span className="stat-value">
+                                            {formatDateTime(current_run.end_time)}
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="stat-item">
+                                <span className="stat-label">Last Activity</span>
+                                <span className="stat-value">
+                                    {formatDateTime(current_run.last_activity_time)}
+                                </span>
+                            </div>
+
+                            <div className="stat-item">
+                                <span className="stat-label">Elapsed Time</span>
+                                <span className="stat-value elapsed-time">
+                                    {getElapsedTime(current_run.start_time, current_run.end_time)}
+                                </span>
+                            </div>
+                        </>
                     ) : (
-                        <button className="btn btn-danger" onClick={handleStop}>
-                            End Timer
-                        </button>
+                        <div className="no-run-data">
+                            <p>No active run data available</p>
+                        </div>
                     )}
-                    <button className="btn btn-secondary" onClick={handleReset} disabled={isRunning}>
-                        Reset
-                    </button>
                 </div>
             </div>
         </div>
